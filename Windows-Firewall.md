@@ -1,3 +1,4 @@
+- - -
 # 1. Disable via GUI
 
 1. Press `Win + R` → type `control firewall.cpl` → press Enter  
@@ -10,7 +11,6 @@
 4. Click **OK**
 
 - - -
-
 # 2. Disable via PowerShell
 
 ```powershell
@@ -23,3 +23,5 @@ Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled False
 # (Re-enable example)
 # Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
 ```
+
+- - -
