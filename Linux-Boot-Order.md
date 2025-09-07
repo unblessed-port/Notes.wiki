@@ -1,3 +1,4 @@
+- - -
 # 1. GRUB – Grand Unified Bootloader
 
 * Boot menu that controls what OS or kernel version loads first when you power on a Linux system.
@@ -28,13 +29,11 @@ sudo nano /etc/default/grub
 # Change to desired value
 GRUB_DEFAULT=0
 ```
-
 ## 1.3 Update GRUB
 
 ```bash
 sudo update-grub
 ```
-
 ## 1.4 Restart
 
 ```bash
@@ -42,7 +41,6 @@ sudo reboot
 ```
 
 - - -
-
 # 2. crontab
 
 ## 2.1 View/Edit Crontab
@@ -72,7 +70,6 @@ sudo crontab -l     # Root user
 | `day`     | 1–31 (day of the month) |
 | `month`   | 1–12                    |
 | `weekday` | 0–7 (0 and 7 = Sunday)  |
-
 ## 2.3 Special Time Macros (Alternatives to Full 5-Field Format)
 
 | Keyword    | Equivalent Crontab | Meaning                                  |
@@ -83,7 +80,6 @@ sudo crontab -l     # Root user
 | `@weekly`  | `0 0 * * 0`        | Run every Sunday at midnight             |
 | `@monthly` | `0 0 1 * *`        | Run at midnight on the 1st of the month  |
 | `@yearly`  | `0 0 1 1 *`        | Run once a year at midnight on January 1 |
-
 ## 2.4 Red Team: cron persistence implications
 
 - **User vs. root context:** `crontab -e` edits the *current* user’s crontab; `sudo crontab -e` persists as root (higher privileges/impact).
@@ -92,3 +88,4 @@ sudo crontab -l     # Root user
 - **Logging & artifacts:** Output/errors can be redirected (e.g., `>> /var/log/cron.log 2>&1`). Investigators will check these; know where your jobs log.
 - **Discovery/Audit:** Enumerate with `crontab -l`, `sudo crontab -l`, and list `/etc/crontab`, `/etc/cron.d/*`, `/var/spool/cron/*`. Distinguish benign maintenance from malicious persistence.
 - **Operational caution:** Use only in a lab you control; production use without authorization is detectable and unethical.
+- - -
