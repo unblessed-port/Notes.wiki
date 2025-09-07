@@ -62,5 +62,6 @@ scp [file] [user]@[IPv6]:[path]
 
 # Example
 scp ~/testfile.txt kali@[fe80::5054:ff:fe12:3456%eth1]:/home/kali/
-
 ```
+
+- - -
