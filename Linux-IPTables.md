@@ -1,125 +1,300 @@
+- - -
+# 1. Overview
 
+### 1.1 What is `iptables`?
+
+`iptables` is the built-in firewall for most Linux systems. It uses **rules** to **filter** or **manipulate** network traffic. It's built around **tables**, and the most common table is `filter`.
+### 1.2 The 3 main built-in chains in the `filter` table:
+
+ The _filter_ table: This is the default and perhaps the most widely used table. It is used to make decisions about whether a packet should be allowed to reach its destination.
+
+| Chain     | What it does                                               |
+| --------- | ---------------------------------------------------------- |
+| `INPUT`   | Filters traffic **going into the box itself**              |
+| `FORWARD` | Filters traffic **going _through_ the box** (i.e., routed) |
+| `OUTPUT`  | Filters traffic **originating from the box**               |
+### 1.3 Other Tables
+
+- The _mangle_ table: This table allows you to alter packet headers in various ways, such as changing TTL values.
+	- Built-in Chains
+		- `PREROUTING`, `OUTPUT`, `POSTROUTING`
+
+- The _nat_ table: This table allows you to route packets to different hosts on NAT (Network Address Translation) networks by changing the source and destination addresses of packets. It is often used to allow access to services that can’t be accessed directly, because they’re on a NAT network.
+	- Built-in Chains
+		- `PREROUTING`, `OUTPUT`, `INPUT`, `FORWARD`, `POSTROUTING`
+
+- The _raw_ table: iptables is a stateful firewall, which means that packets are inspected with respect to their “state”. (For example, a packet could be part of a new connection, or it could be part of an existing connection.) The _raw_ table allows you to work with packets before the kernel starts tracking its state. In addition, you can also exempt certain packets from the state-tracking machinery.
+	- Built-in Chains
+		- `PREROUTING`, `OUTPUT`
+
+### 1.4 Basic Terminology
+
+- **ACCEPT**: Let the traffic through
+- **DROP**: Silently discard it
+- **REJECT**: Block and notify sender
+- **LOG**: Just log it (doesn’t stop it)
+#### 1.4.1  Connection Tracking States
+
+This refers to the **connection tracking states** used by iptables when you do things like:
+
+```bash
+-m conntrack --ctstate <STATE>
+
+# Example
+-m conntrack --ctstate ESTABLISHED,RELATED
+```
+
+The firewall tracks the **state** of every connection and puts packets into one of four categories:
+
+```sql
+NEW           --> First packet of a new connection
+ESTABLISHED   --> Ongoing two-way traffic
+RELATED       --> Traffic spawned by an existing connection (e.g., FTP data)
+INVALID       --> Broken, spoofed, or corrupted traffic
+```
+### 1.5 Syntax Overview
+
+```bash
+sudo iptables -A <CHAIN> -p <PROTOCOL> --dport <PORT> -j <ACTION>
+
+# Common mistake:
+# INPUT rules filter packets *entering the system* from the network
+# OUTPUT rules filter packets *leaving the system* to the network
+# FORWARD rules filter packets *passing through* (not destined for this machine)
+```
+
+| Flag      | Meaning                                  |
+| --------- | ---------------------------------------- |
+| `-A`      | Append rule to a chain                   |
+| `-p`      | Protocol (e.g., `tcp`, `udp`, `icmp`)    |
+| `--dport` | Destination port (e.g., 22 for SSH)      |
+| `-s`      | Source IP address (optional)             |
+| `-d`      | Destination IP address (optional)        |
+| `-j`      | Jump to action (e.g., ACCEPT, DROP, LOG) |
+### 1.6 ASCII Packet Flow by Table and Chain
+
+```lua
+ # ===============================
+# INCOMING PACKET PATH (From NIC)
+# ===============================
+
+            +-----------------------------+
+            | [raw]      PREROUTING       |  --> (conntrack exemption)
+            +-----------------------------+
+                        |
+            +-----------------------------+
+            | [mangle]   PREROUTING       |  --> (TTL, QoS, mark)
+            +-----------------------------+
+                        |
+            +-----------------------------+
+            | [nat]      PREROUTING       |  --> (DNAT - change dest IP)
+            +-----------------------------+
+                        |
+                        v
+               +------------------+
+               | Routing Decision |
+               +------------------+
+                /           \
+       +----------------+    +-------------------+
+       | Local Delivery |    | Forwarded Traffic |
+       +----------------+    +-------------------+
+              |                        |
+     +-------------------+     +--------------------+
+     | [mangle] INPUT     |     | [mangle] FORWARD   |
+     +-------------------+     +--------------------+
+              |                        |
+     +-------------------+     +--------------------+
+     | [filter] INPUT     |     | [filter] FORWARD   |
+     +-------------------+     +--------------------+
+              |                        |
+     +-------------------+     +--------------------+
+     |  Local Process     |     | [mangle] POSTROUTING |
+     +-------------------+     +--------------------+
+                                       |
+                               +--------------------+
+                               | [nat] POSTROUTING  | --> (SNAT / MASQUERADE)
+                               +--------------------+
+                                       |
+                                 --> OUTGOING
+
+# ==============================
+# OUTGOING PACKET PATH (from OS)
+# ==============================
+
+        +--------------------+
+        | Local Process      |
+        +--------------------+
+                  |
+        +--------------------+
+        | [raw] OUTPUT       |
+        +--------------------+
+                  |
+        +--------------------+
+        | [mangle] OUTPUT    |
+        +--------------------+
+                  |
+        +--------------------+
+        | [nat] OUTPUT       | --> (local DNAT)
+        +--------------------+
+                  |
+        +--------------------+
+        | [filter] OUTPUT    | --> (normal filtering)
+        +--------------------+
+                  |
+        +--------------------+
+        | [mangle] POSTROUTING |
+        +--------------------+
+                  |
+        +--------------------+
+        | [nat] POSTROUTING  | --> (SNAT / MASQUERADE)
+        +--------------------+
+                  |
+              --> OUTGOING
+
+
+```
 ---
+## 2.  Set Default Policy to DROP (Deny All)
 
-## 1.  Set Default Policy to DROP (Deny All)
 ```bash
 sudo iptables -P INPUT DROP
 sudo iptables -P FORWARD DROP
-# This will drop everything, including current console access
-sudo iptables -P OUTPUT DROP
+sudo iptables -P OUTPUT DROP # Drop everything, current console access inc.
+
 # To maintain do:
-sudo iptables -P OUTPUT ACCEPT
+# sudo iptables -P OUTPUT ACCEPT
 ```
 
 ---
+## 3. Allow Key Services: SSH, HTTP, HTTPS, ICMP
 
-## 2. Allow Key Services: SSH, HTTP, HTTPS, ICMP
 ```bash
-# SSH (port 22)
-sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+# Flush everything before starting
+sudo iptables -F
+sudo iptables -X
 
-# HTTP (port 80)
-sudo iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+# Set default DROP policies
+sudo iptables -P INPUT DROP
+sudo iptables -P FORWARD DROP
+sudo iptables -P OUTPUT DROP
 
-# HTTPS (port 443)
-sudo iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+# Allow loopback traffic
+sudo iptables -A INPUT -i lo -j ACCEPT
+sudo iptables -A OUTPUT -o lo -j ACCEPT
 
-# ICMP (ping)
+# Allow return traffic for already established or related connections
+sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+sudo iptables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
+# Allow outbound SSH, HTTP, HTTPS, and ICMP (NEW)
+sudo iptables -A OUTPUT -p tcp --dport 22 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+sudo iptables -A OUTPUT -p tcp -m multiport --dports 80,443 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+sudo iptables -A OUTPUT -p icmp -j ACCEPT
+
+# Allow inbound SSH, HTTP, HTTPS, and ICMP (NEW)
+sudo iptables -A INPUT -p tcp --dport 22 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+sudo iptables -A INPUT -p tcp -m multiport --dports 80,443 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
 sudo iptables -A INPUT -p icmp -j ACCEPT
 ```
 
-- - -
-## 3. Block All Traffic Except SSH (Port 22)
-
-```bash
-# Set default policies to DROP (deny everything by default)
-sudo iptables -P INPUT DROP
-sudo iptables -P FORWARD DROP
-sudo iptables -P OUTPUT ACCEPT  # allow this system to make outbound connections
-
-# Allow incoming SSH replies and established connections
-sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-
-# Allow new incoming SSH connections on eth1
-sudo iptables -A INPUT -i eth1 -p tcp --dport 22 -m conntrack --ctstate NEW -j ACCEPT
-```
-
 ---
-
-## 4.  Allow Established and Related Connections (Modern Style)
-
-```bash
-sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-sudo iptables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-```
-
----
-
-## 5.  Enable NAT and Masquerading (Traffic Pivoting)
-Replace interface names and subnets with your actual values.
+## 4.  Enable NAT and Masquerading (Traffic Pivoting)
 
 ### Enable IP forwarding:
-```bash
-sudo sysctl -w net.ipv4.ip_forward=1
-# Make it persisent on reboot:
-echo "net.ipv4.ip_forward = 1" | sudo tee -a /etc/sysctl.conf
-# Turn off persistence:
-sudo sed -i 's/^net\.ipv4\.ip_forward *= *.*/net.ipv4.ip_forward = 0/' /etc/sysctl.conf
-```
-
-### Masquerade outbound traffic:
-```bash
-sudo iptables -t nat -A POSTROUTING -s 192.168.3.0/24 -o eth1 -j MASQUERADE
-```
-
-### Aggregated? Redirect Traffic Between Subnets While Masquerading Source
 
 ```bash
-# Enable IPv4 forwarding (required for routing/masquerading)
+# Enable IP forwarding immediately
 sudo sysctl -w net.ipv4.ip_forward=1
 
-# Masquerade packets headed to the 192.168.20.0/24 subnet to look like they came from Kali 1's 192.168.20.1 IP
-sudo iptables -t nat -A POSTROUTING -o eth1 -d 192.168.20.0/24 -j MASQUERADE
+# Set persistent config (safe edit or insert)
+sudo sed -i '/^net\.ipv4\.ip_forward/ d' /etc/sysctl.conf
+echo "net.ipv4.ip_forward = 1" | sudo tee -a /etc/sysctl.conf > /dev/null
+sudo sysctl -p
 
-# Allow forwarding from subnet 192.168.10.0/24 to 192.168.20.0/24
-sudo iptables -A FORWARD -i eth1 -s 192.168.10.0/24 -d 192.168.20.0/24 -j ACCEPT
-
-# Allow return traffic from established or related connections
-sudo iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+# Remove persistence
+sudo sed -i '/^net\.ipv4\.ip_forward/ d' /etc/sysctl.conf
+echo "net.ipv4.ip_forward = 0" | sudo tee -a /etc/sysctl.conf > /dev/null
+sudo sysctl -p
 ```
----
+### Redirect Traffic Between Subnets While Masquerading Source
 
-## 6.  Forward Traffic Between Subnets
 ```bash
-sudo iptables -A FORWARD -i eth0 -o eth1 -s 192.168.3.0/24 -d 192.168.1.0/24 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
-sudo iptables -A FORWARD -i eth1 -o eth0 -s 192.168.1.0/24 -d 192.168.3.0/24 -m conntrack --ctstate ESTABLISHED -j ACCEPT
+# Basic Syntax for MASQUERADE
+iptables -t nat -A POSTROUTING -s <SOURCE_SUBNET> -j MASQUERADE
+
+# Basic Syntax for traffic from subnet A to subnet B
+sudo iptables -A FORWARD -s <SUBNET_A> -d <SUBNET_B> -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+
+# Basic Syntax for traffic from subnet B to subnet A
+sudo iptables -A FORWARD -s <SUBNET_B> -d <SUBNET_A> -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 ```
 
----
-
-## 7.  Log Dropped Packets
 ```bash
-sudo iptables -A INPUT -m limit --limit 5/min -j LOG --log-prefix "IPTABLES DROPPED: " --log-level 7
+# Enable routing
+sudo sysctl -w net.ipv4.ip_forward=1
+
+# Masquerade traffic from subnet A going out to anywhere
+sudo iptables -t nat -A POSTROUTING -s 192.168.1.0/24 -j MASQUERADE
+
+# Allow new + established traffic from subnet A to subnet B
+sudo iptables -A FORWARD -s 192.168.1.0/24 -d 192.168.3.0/24 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+
+# Allow return traffic from subnet B to subnet A
+sudo iptables -A FORWARD -s 192.168.3.0/24 -d 192.168.1.0/24 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
 ```
 
 ---
+# 5. Editing `iptables`
 
-## 8.  Make Rules Persistent
+```bash
+sudo iptables -L <CHAIN_NAME> -v -n --line-numbers
+
+# Delete rule via line number
+sudo iptables -D FORWARD <LINE_NUMBER>
+```
+
+- - -
+## 6.  Log Dropped Packets - **ALWAYS DO LAST**
+
+```bash
+# Logging (inline version)
+sudo iptables -A INPUT -j LOG --log-prefix "DROP INPUT: " --log-level 4
+sudo iptables -A OUTPUT -j LOG --log-prefix "DROP OUTPUT: " --log-level 4
+sudo iptables -A FORWARD -j LOG --log-prefix "DROP FORWARD: " --log-level 4
+```
+
+```bash
+# To view the above on Kali at least
+sudo journalctl -k | grep "DROP INPUT:"
+sudo journalctl -k | grep "DROP FORWARD:"
+sudo journalctl -k | grep "DROP OUTPUT:"
+```
+---
+## 7.  Make Rules Persistent
 
 ### Ubuntu/Debian:
+
 ```bash
 sudo apt install iptables-persistent
 sudo netfilter-persistent save
-```
 
-### OR:
+# Reload
+sudo netfilter-persistent reload
+
+# Confirm
+cat /etc/iptables/rules.v4
+```
+### OR (This is manual, and what `sudo netfilter-presistent save` is a wrapper for)
+
 ```bash
 sudo iptables-save > /etc/iptables/rules.v4
+sudo ip6tables-save > /etc/iptables/rules.v6
 ```
 
 ---
+## 8.  Flush and Reset Rules
 
-## 9.  Flush and Reset Rules
 ```bash
 sudo iptables -F                     # Flush all rules in the 'filter' table (INPUT, FORWARD, OUTPUT)
 sudo iptables -t nat -F             # Flush all rules in the 'nat' table (PREROUTING, POSTROUTING, etc.)
@@ -137,27 +312,10 @@ sudo iptables -P OUTPUT ACCEPT      # Set default policy for OUTPUT chain to ACC
 
 sudo iptables -L -v -n              # Verify filter table: should show no rules and default ACCEPT
 sudo iptables -t nat -L -v -n       # Verify nat table: should be clean too
-
 ```
 
----
-
-## 10. Log Traffic Not Allowed Through Firewall
-
-```bash
-# Create a new logging chain
-sudo iptables -N LOGGING
-
-# Send all unmatched INPUT traffic to the LOGGING chain
-sudo iptables -A INPUT -j LOGGING
-
-# Log dropped packets (limit to 5 per minute to avoid flooding)
-sudo iptables -A LOGGING -m limit --limit 5/min -j LOG --log-prefix "IPTables-Dropped: " --log-level 4
-
-# Drop the packets after logging them
-sudo iptables -A LOGGING -j DROP
-```
-## 11.  Flag Cheat Sheet
+- - -
+## 9.  Flag Cheat Sheet
 
 | Flag           | Meaning                         | Example                                  |
 | -------------- | ------------------------------- | ---------------------------------------- |
@@ -180,3 +338,4 @@ sudo iptables -A LOGGING -j DROP
 | `-m conntrack` | Match connection state          | `--ctstate ESTABLISHED,RELATED`          |
 
 ---
+
