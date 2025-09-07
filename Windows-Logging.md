@@ -1,3 +1,4 @@
+- - -
 # 1. GUI
 
 ### Steps:
@@ -22,3 +23,5 @@ You’ll see the five main log categories:
 # -Newest 10: Get the 10 most recent entries
 Get-EventLog -LogName System -Newest 10
 ```
+
+- - -
