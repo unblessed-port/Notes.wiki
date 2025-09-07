@@ -1,3 +1,4 @@
+- - -
 # 1. Schedule a recurring task via PowerShell
 
 ```powershell
@@ -12,6 +13,7 @@ Register-ScheduledTask -Action $Action -Trigger $Trigger -TaskName "OpenNotepadD
 ```
 
 **Flags explained**
+
 - `New-ScheduledTaskAction`
   - `-Execute "notepad.exe"` → program or script to run (full path optional if in PATH)
 - `New-ScheduledTaskTrigger`
@@ -25,8 +27,11 @@ Register-ScheduledTask -Action $Action -Trigger $Trigger -TaskName "OpenNotepadD
   - `-RunLevel Highest` → run with highest privileges (admin context if available)
 
 **Notes**
+
 - Run PowerShell **as Administrator** to use `-RunLevel Highest` successfully.
 - Useful follow-ups (optional):
   - `Get-ScheduledTask -TaskName "OpenNotepadDaily"` → view the task
   - `Start-ScheduledTask -TaskName "OpenNotepadDaily"` → test run now
   - `Unregister-ScheduledTask -TaskName "OpenNotepadDaily" -Confirm:$false` → remove task
+
+- - -
