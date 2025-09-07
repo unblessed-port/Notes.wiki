@@ -1,3 +1,4 @@
+- - -
 # 1. `dir` (Find a file)
 
 ```powershell
@@ -13,7 +14,6 @@ dir C:\ /s /b | findstr report.txt
 ```
 
 - - -
-
 # 2. `type` (Read a file)
 
 ```powershell
@@ -27,7 +27,6 @@ type "Notes.txt"
 ```
 
 - - -
-
 # 3. `echo` (Create a file)
 
 ```powershell
@@ -39,7 +38,6 @@ echo "Hello World" > C:\Users\John\Newfile.txt
 ```
 
 - - -
-
 # 4. `net user` (List Users)
 
 ```powershell
@@ -47,7 +45,6 @@ net user
 ```
 
 - - -
-
 # 5. `net localgroup` (List Groups)
 
 ```powershell
@@ -55,7 +52,6 @@ net localgroup
 ```
 
 - - -
-
 # 6. `net share` (List Shares)
 
 ```powershell
@@ -63,7 +59,6 @@ net share
 ```
 
 - - -
-
 # 7. `net share` (Create a Share)
 
 ```powershell
@@ -74,7 +69,6 @@ net share MyDocs=C:\Users\John\Documents /grant:John,FULL
 ```
 
 - - -
-
 # 8. `net localgroup` (Create a Group)
 
 ```powershell
@@ -85,7 +79,6 @@ net localgroup Developers /add
 ```
 
 - - -
-
 # 9. `net user` (Create a User)
 
 ```powershell
@@ -120,6 +113,7 @@ nbtstat /A 10.0.0.99
 nbtstat /n
 ```
 
+- - -
 # 12. `ipconfig` - Network Configuration
 
 ```cmd
@@ -130,14 +124,18 @@ ipconfig /flushdns
 ipconfig /displaydns
 ```
 
+- - -
 # 13. `getmac` - View MAC Addresses
 
 ```cmd
 getmac /v /fo list
 ```
 
+- - -
 # 14. `tracert` - Trace Route to Host
 
 ```cmd
 tracert 8.8.8.8
 ```
+
+- - -
