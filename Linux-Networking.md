@@ -1,4 +1,5 @@
-# 1 IP addressing
+- - -
+# 1. IP addressing
 
 | Action                   | Command                                    |
 | ------------------------ | ------------------------------------------ |
@@ -8,12 +9,27 @@
 | Add IP to interface      | `sudo ip addr add <ip>/<mask> dev <iface>` |
 | Remove IP from interface | `sudo ip addr del <ip>/<mask> dev <iface>` |
 | Show routes              | `ip route` or `route -n`                   |
-
 Example:
 
 ```bash
 sudo ip link set eth1 up
 sudo ip addr add 192.168.10.5/24 dev eth1
+```
+
+Enable persistence:
+
+```bash
+sudo nano /etc/network/interfaces
+
+# Add or update:
+auto <interface name>
+iface <interface name> inet static
+    address <ip_address>
+    netmask <network mask, e.g 255.255.255.0>
+
+# Then save and:
+sudo systemctl enable networking
+sudo systemctl restart networking
 ```
 
 - - -
@@ -29,10 +45,13 @@ sudo ip route add 192.168.30.0/24 via 192.168.10.2
 
 # Remove
 sudo ip route del 192.168.30.0/24
+
+# With multiple NIC's you might need this to force kernel to push traffic to it
+ip route add <network address/subnet> dev <interface>
 ```
 
 - - - 
-# 3 `ping` (Layer 3)
+# 3. `ping` (Layer 3)
 
 - **ICMP is Layer 3 (Network Layer)**.
 - It is _not_ TCP or UDP, and it does not have ports.
@@ -45,8 +64,7 @@ ping -c 4 192.168.1.10
 ```
 
 - - -
-
-# 3 `nmap` (TCP/UDP (Layer 4) and ICMP (Layer 3) depending on flags)
+# 4. `nmap` (TCP/UDP (Layer 4) and ICMP (Layer 3) depending on flags)
 
 What ports are open? What services are running? Any versions vulnerable?
 
@@ -67,8 +85,7 @@ If you’re routing traffic via an `iptables` NAT gateway (e.g., forwarding pack
 Use case: Verify your iptables `-j MASQUERADE` rule is functioning if the external target logs your gateway’s IP, not your host’s.
 
 - - -
-
-# 5 `traceroute` (ICMP, UDP, or TCP with special flags)
+# 5. `traceroute` (ICMP, UDP, or TCP with special flags)
 
 You can ping the host, but can’t connect to a port. Is it a firewall? Routing issue? Use `traceroute` to see where your packets die.
 
@@ -86,8 +103,7 @@ sudo traceroute -T -p 443 10.0.0.5
 Great for seeing where NAT starts. If your masquerading router is doing its job, the external target sees that system as the last hop—not the source host behind it.
 
 - - -
-
-# 6 `mtr` (ICMP or UDP, real-time `traceroute` + `ping`)
+# 6. `mtr` (ICMP or UDP, real-time `traceroute` + `ping`)
 
 `traceroute` gives a snapshot. But what if packet loss is intermittent? Use `mtr` for a real-time view to find flaky links or dropping routers.
 
@@ -102,8 +118,7 @@ sudo mtr --tcp 10.0.0.5
 Same benefit as `traceroute`: validates whether your NAT gateway is successfully masking the source.
 
 - - -
-
-# 7 `netcat` (TCP or UDP)
+# 7. `netcat` (TCP or UDP)
 
 Raw socket tool. Can connect to ports or listen on them.
 
@@ -133,8 +148,7 @@ nc 192.168.0.10 4444
 Check `iptables` logs to verify NAT works. On external listener logs, source IP should match your gateway, not the internal VM.
 
 - - -
-
-# 8 `netstat` (Reads kernel socket and route tables)
+# 8. `netstat` (Reads kernel socket and route tables)
 
 - What services are listening?
 - Any established outbound sessions (like reverse shells)?
@@ -158,8 +172,7 @@ sudo ss -tulnp
 Helps confirm that NAT connections are _leaving_ your box. You’ll see `ESTABLISHED` connections to external targets from high ephemeral ports (e.g., 43289 → 443).
 
 - - -
-
-# 9 `telnet` (netcat's primitive cousin)
+# 9. `telnet` (netcat's primitive cousin)
 
 - No encryption, no authentication, obsolete, can’t do UDP
 - Quick/dirty banner grabber or service prober on internal networks
@@ -177,3 +190,73 @@ telnet 10.0.0.5 25
 | Testing if a port is open           | Immediate connection or “Connection refused” message                  |
 | Manual interaction with TCP service | Raw control—great for protocols like SMTP, POP3, and HTTP             |
 | Banner grabbing on minimal systems  | Lightweight tool—often available even on restricted or legacy boxes   |
+- - -
+# `tcpdump` (CLI packet sniffer)
+
+## **Use cases:**
+
+- Verify **inbound connections**
+- Check if **payloads are hitting**
+- Debug **reverse shell fails**
+- Capture **credentials in the clear**
+- Watch traffic **across pivot tunnels**
+
+```bash
+# Syntax
+sudo tcpdump [flags] [expression]
+
+# Show interfaces
+tcpdump -D
+
+# Capture all
+sudo tcpdump
+
+# Capture ALL on eth1
+sudo tcpdump -i eth1
+
+# ENHANCED.  -nn = do not resolve domain names, forces IP only
+# -p = disabled promiscuous mode, only see packets addressed to host
+sudo tcpdump -i eth1 -nn -p
+
+# Filter by ICMP (ping)
+sudo tcpdump -i eth1 icmp
+
+# Filter by port 80
+sudo tcpdump -i eth1 port 80
+
+# Filter by only invound HTTP
+sudo tcpdump -i eth1 dst port 80
+
+# Filter by SSH traffic
+sudo tcpdump -i eth1 port 22
+
+# Filter by specific IP
+sudo tcpdump -i eth1 host 192.168.3.3
+
+# Filter by source IP
+sudo tcpdump -i eth1 src 10.0.0.5
+
+# Filter by destination IP and port
+sudo tcpdump -i eth1 dst 192.168.3.3 and port 8080
+```
+
+```bash
+# TCPDUMP output Syntax
+<PROTOCOL> <SRC_IP> > <DST_IP>: <PROTOCOL-SPECIFIC DETAILS>
+
+# Example (Pinging from Kali1 (192.168.1.1) but viewing output on Kali2 "mascarader"
+# Shows that IPTables are working and kali1 IP hidden
+IP 192.168.3.2 > 192.168.3.3: ICMP echo request, id 5, seq 23, length 64
+```
+
+| Part                | Meaning                                                                |
+| ------------------- | ---------------------------------------------------------------------- |
+| `IP`                | This is the Layer 3 protocol (IPv4). Could also be `ARP`, `IPv6`, etc. |
+| `192.168.3.2`       | **Source IP address** — who sent the packet                            |
+| `>`                 | Indicates **direction** of packet (from left to right)                 |
+| `192.168.3.3`       | **Destination IP address** — who received the packet                   |
+| `:`                 | End of IP addressing — beginning of **protocol-specific content**      |
+| `ICMP echo request` | **Packet type** — in this case, a ping (ICMP type 8)                   |
+| `id 5, seq 23`      | Ping identifier and sequence number (used for matching replies)        |
+| `length 64`         | Size of the ICMP payload in bytes                                      |
+- - -
