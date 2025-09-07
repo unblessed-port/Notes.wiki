@@ -1,3 +1,4 @@
+- - -
 # 1. `Get-ChildItem` (Find a file)
 
 ```powershell
@@ -12,7 +13,6 @@ Get-ChildItem -Path C:\ -Recurse -Filter report.txt -ErrorAction SilentlyContinu
 ```
 
 - - -
-
 # 2. `Get-Content` (Read a file)
 
 ```powershell
@@ -23,7 +23,6 @@ Get-Content C:\Users\John\report.txt
 ```
 
 - - -
-
 # 3. `New-Item` (Create a file)
 
 ```powershell
@@ -36,7 +35,6 @@ New-Item -Path C:\Users\John\newfile.txt -ItemType File
 ```
 
 - - -
-
 # 4. `icacls` (Change file permissions) — same for CLI
 
 ```powershell
@@ -53,7 +51,6 @@ icacls C:\Users\John\newfile.txt /grant John:F
 ```
 
 - - -
-
 # 5. `Get-LocalUser` (List Users)
 
 ```powershell
@@ -61,7 +58,6 @@ Get-LocalUser
 ```
 
 - - -
-
 # 6. `Get-LocalGroup` (List Groups)
 
 ```powershell
@@ -69,7 +65,6 @@ Get-LocalGroup
 ```
 
 - - -
-
 # 7. `Get-SmbShare` (List Shares)
 
 ```powershell
@@ -77,7 +72,6 @@ Get-SmbShare
 ```
 
 - - -
-
 # 8. `New-SmbShare` (Create a Share)
 
 ```powershell
@@ -87,11 +81,13 @@ Get-SmbShare
 # -FullAccess: principals granted full access
 New-SmbShare -Name [sharename] -Path [path] -FullAccess [user]
 
-New-SmbShare -Name MyDocs -Path "C:\Users\John\Documents" -FullAccess John
+# Create the folder for it first
+New-Item -ItemType Directory -Path "C:\loot"
+
+New-SmbShare -Name MyDocs -Path "C:\loot" -FullAccess John
 ```
 
 - - -
-
 # 9. `New-LocalGroup` (Create a Group)
 
 ```powershell
@@ -103,7 +99,6 @@ New-LocalGroup -Name "Developers"
 ```
 
 - - -
-
 # 10. `New-LocalUser` (Create a User)
 
 ```powershell
@@ -119,7 +114,6 @@ New-LocalUser -Name "jackhunter" -Password (ConvertTo-SecureString "P@ssw0rd" -A
 ```
 
 - - -
-
 # 11. `Add-LocalGroupMember` (Add User to Group)
 
 ```powershell
@@ -132,7 +126,6 @@ Add-LocalGroupMember -Group "Devs" -Member "alice"
 ```
 
 - - -
-
 # 12. Make new admin in Windows
 
 ```powershell
@@ -150,3 +143,5 @@ New-LocalUser -Name "UpdSrv" -Password (ConvertTo-SecureString "N3tWrk$upd" -AsP
 Add-LocalGroupMember -Group "Administrators" -Member "UpdSrv"
 Set-LocalUser -Name "UpdSrv" -PasswordNeverExpires $true
 ```
+
+- - -
