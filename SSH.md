@@ -165,11 +165,11 @@ ssh-add -l
 - - -
 # 4.  SSH Local Forwarding
 
-![[Local Port FWD 1.png]]
+![Alt Text](https://github.com/unblessed-port/Notes/blob/46644eca904b347297308e122e865d133e5e3cec/Local%20port%201.png)
 
-- - -
+- - - 
 
-![[Local Port FWD 2.png]]
+![Alt Text](https://github.com/unblessed-port/Notes/blob/46644eca904b347297308e122e865d133e5e3cec/Local%20port%202.png)
 
 **Local forwarding** opens a port on **your local machine** (the one initiating SSH) and tunnels that traffic to a destination only the **remote system** can reach (Forward a local port → remote host:port)
 
@@ -209,11 +209,11 @@ curl http://localhost:8080
 - - -
 # 5. SSH Remote Forwarding
 
-![[Remote Port 1.png]]
+![Alt Text](https://github.com/unblessed-port/Notes/blob/46644eca904b347297308e122e865d133e5e3cec/Remote%20port%201.png)
 
 - - -
 
-![[Remote Port 2.png]]
+![Alt Text](https://github.com/unblessed-port/Notes/blob/46644eca904b347297308e122e865d133e5e3cec/remote%20port%202.png)
 
 **Remote forwarding** opens a port on the **remote system** (the one you're SSHing into) that tunnels back to a port on **your local system** or another host you can reach (Forward a remote port → your local machine's port).
 
