@@ -1,3 +1,4 @@
+- - -
 # 1. Via CMD
 
 ```powershell
@@ -18,7 +19,6 @@ taskkill /F /IM notepad.exe
 ```
 
 - - -
-
 # 2. Via PowerShell
 
 ```powershell
@@ -38,7 +38,6 @@ Stop-Process -Id 3344 -Force
 ```
 
 - - -
-
 # 3. System Info
 
 ```powershell
@@ -48,3 +47,5 @@ systeminfo
 # PowerShell
 Get-ComputerInfo
 ```
+
+- - -
