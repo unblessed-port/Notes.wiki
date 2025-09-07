@@ -1,3 +1,4 @@
+- - -
 # 1. journalctl - systemd's logging utility
 
 It queries and displays logs from the systemd journal service (**reads, not writes**).
@@ -10,6 +11,7 @@ journalctl -p err -b
 - `-b` → shows current boot only
 
 Priority levels (names and numbers):
+
 0. emerg (0): System is unusable  
 1. alert (1): Immediate action required  
 2. crit (2): Critical conditions  
@@ -18,9 +20,7 @@ Priority levels (names and numbers):
 5. notice (5)  
 6. info (6)  
 7. debug (7)
-
 - - -
-
 # 2. dmesg - prints kernel ring buffer
 
 ```bash
@@ -28,14 +28,13 @@ dmesg
 ```
 
 - Hardware events such as:
-  - Driver loading/unloading
-  - USB connections
+	  - Driver loading/unloading
+	  - USB connections
 - **Red Team**
-  - Can show if kernel modules failed
-  - Can show unauthorized USB
+	  - Can show if kernel modules failed
+	  - Can show unauthorized USB
 
 - - -
-
 # 3. syslog - general-purpose logging of system-wide ***non-kernel events*** logs
 
 - `/var/log/syslog`
@@ -43,10 +42,9 @@ dmesg
 - services
 - networking events
 - **Red Team**
-  - Catch-all: mistyped `sudo`, failed scripts, or suspicious startup actions will print here
+	- Catch-all: mistyped `sudo`, failed scripts, or suspicious startup actions will print here
 
 - - -
-
 # 4. wtmp - records logins, logouts, reboots, and session changes
 
 ```bash
@@ -59,7 +57,6 @@ last
   - Delete or tamper with this to hide
 
 - - -
-
 # 5. btmp - records failed login attempts
 
 ```bash
@@ -71,7 +68,6 @@ lastb
   - Will record brute-force
 
 - - -
-
 # 6. auth.log - authentication log
 
 *  var/log/auth.log
@@ -84,10 +80,10 @@ lastb
 	* Heavily watched
 	* All escalation events print here - avoid triggering
 - - -
-
 # 7. Remote Logging with `rsyslog`
 
 ## 7.1 Overview
+
 - Default syslog daemon on most modern Linux systems.
 - Uses **UDP 514** or **TCP 514** for remote log transmission.
 - Can forward all logs, or just specific ones.
@@ -95,6 +91,7 @@ lastb
 ## 7.2 Configure the receiver (Server)
 
 ### 7.2.1 Edit `/etc/rsyslog.conf` or `/etc/rsyslog.d/remote.conf` and add/uncomment:
+
 ```bash
 # Enable UDP reception
 module(load="imudp")
@@ -106,6 +103,7 @@ input(type="imtcp" port="514")
 ```
 
 ### 7.2.2 Restart and verify
+
 ```bash
 # Restart service
 sudo systemctl restart rsyslog
@@ -117,6 +115,7 @@ sudo tail -f /var/log/syslog
 ## 7.3 Configure the Log Sender (Client)
 
 ### 7.3.1 Edit `/etc/rsyslog.conf` or create `/etc/rsyslog.d/50-default.conf`
+
 ```bash
 # At the bottom under rules add:
 # Option A: Send all logs (UDP)
@@ -133,6 +132,8 @@ authpriv.* @192.168.1.50:514
 ```
 
 ### 7.3.2 Restart client rsyslog
+
 ```bash
 sudo systemctl restart rsyslog
 ```
+- - -
