@@ -1,8 +1,12 @@
+- - -
 # 1. How to make and map a network drive via PowerShell
 
 ## 1.1 Create the network share (e.g., `\\<IP address>\loot`)
 
 ```powershell
+# Create the folder for it first
+New-Item -ItemType Directory -Path "C:\loot"
+
 # Create network share like: \\<IP address>\loot
 New-SmbShare -Name "loot" -Path "C:\loot" -FullAccess "Everyone"
 ```
@@ -29,3 +33,5 @@ ipconfig
 # -Persist:  Keeps the mapping across reboots
 New-PSDrive -Name "Z" -PSProvider FileSystem -Root "\\xxx.xxx.xxx.xxx\loot" -Persist
 ```
+
+- - -
