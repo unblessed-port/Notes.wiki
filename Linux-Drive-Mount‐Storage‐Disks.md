@@ -1,3 +1,4 @@
+- - -
 # 1. Mount a remote drive from Windows to Linux
 
 ```bash
@@ -12,16 +13,17 @@ sudo mkdir -p /mnt/windows
 # //<ip>/<share>: Path to Windows share
 # /mnt/windows: Local mount point on Linux
 # -o: Mount options
-sudo mount -t cifs //xxx.xxx.xxx.xxx/Shared /mnt/windows -o username=windowsuser,password=secret123,domain=WORKGROUP
+sudo mount -t cifs //<share_ip>/<share_name> /mnt/windows -o username=windowsuser,password=secret123,domain=WORKGROUP
 
 # Confirm it worked
 ls /mnt/windows
+# Confirm from SMB Protocol browser
+smbclient -L //<share_ip> -U <share_username>
 
 # !!!!! NO PERSISTENCE. SEE BELOW `etc/fstab` FOR PERSISTENCE !!!!!
 ```
 
 - - -
-
 # 2. Add remotely mounted file to /etc/fstab
 
 **`/etc/fstab`** = File System Table  
@@ -55,9 +57,14 @@ sudo nano /etc/fstab
 # credentials=/etc/smb-cred: Points to file containing creds
 # iocharset=utf8: Encoding to prevent issues with special characters
 # vers=3.0: Specifies SMB version
+# nofail = continue booting even if mount fails
+# x-systemd.automount = defers mounting until folder accessed
 # uid=1000,gid=1000: Make the mounted files owned by your normal user, instead of root.
 # 0 0: First `0` = Don't include this FS in dump backup utility. Second `0` = Don't run fsck on boot for this FS
-//192.168.1.50/Loot /mnt/windows cifs credentials=/etc/smb-cred,iocharset=utf8,vers=3.0,uid=1000,gid=1000 0 0
+//192.168.1.50/Loot /mnt/windows cifs credentials=/etc/smb-cred,vers=3.0,iocharset=utf8,nofail,x-systemd.automount,uid=1000,gid=1000 0 0
+
+# Creds in the clear
+//192.168.1.100/loot /mnt/loot cifs username=foo,password=bar,vers=3.0,nofail,x-systemd.automount 0 0
 
 # "Every time this system boots, reach out to `192.168.1.50`, authenticate using `/etc/smb-cred`, and mount the `Loot` share to `/mnt/windows`, making sure I can read/write to it as my normal user—and do it silently and automatically."
 
@@ -82,7 +89,6 @@ for iso in $(find / -type f -name "*.iso" 2>/dev/null | head -n 1); do sudo mkdi
 | `sudo mount -o loop "$iso" /mnt/iso` | Mount the ISO file using the loopback device                  |
 | `echo "Mounted $iso to /mnt/iso"`    | Print a confirmation message showing which ISO was mounted    |
 | `break`                              | Exit loop after mounting the first ISO                        |
-
 - - -
 # 4. How to mount ISO manually
 
@@ -93,7 +99,6 @@ ls /mnt/iso
 ```
 
 - - -
-
 # 5. parted and gparted
 
 - `parted` → CLI → Partitioning disks via CLI
@@ -138,3 +143,4 @@ sudo umount /dev/sdb1
 # Run filesystem check and automatically fix detected problems (-y)
 sudo fsck -y /dev/sdb1
 ```
+- - -
