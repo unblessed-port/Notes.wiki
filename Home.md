@@ -39,7 +39,7 @@ This documentation hub contains step-by-step guides, command references, and tec
 - [Windows Networking](./Windows-Networking)
 - [Windows Powershell](./Windows-Powershell)
 - [Windows Recurring Tasks](./Windows-Recurring-Tasks)
-- [Windows System Resources and Kill Chains](./Windows-System-Resources-and-Kill-Chains)
+- [Windows System Resources and Kill Chains](./Windows-System-Resources-and-Killing)
 
 ---
 
