@@ -43,3 +43,35 @@ Purpose: Bit-level transmission over physical medium
 Examples: Ethernet cables, Wi-Fi radio, fiber optics
 Tools: ethtool, lshw, RF tools (Aircrack-ng, Kismet)
 ```
+
+
+```text
+┌────────────────────────────┐
+│ L7 – Application Layer     │ ← Exploits (RCE, SQLi, etc.)
+│    Protocols: HTTP, FTP    │
+└────────────────────────────┘
+┌────────────────────────────┐
+│ L6 – Presentation Layer    │ ← Phishing, SSL downgrade
+│    Protocols: TLS, SSL     │
+└────────────────────────────┘
+┌────────────────────────────┐
+│ L5 – Session Layer         │ ← Session hijacking
+│    Examples: NetBIOS, RPC  │
+└────────────────────────────┘
+┌────────────────────────────┐
+│ L4 – Transport Layer       │ ← Recon, DoS, Port scanning
+│    Protocols: TCP, UDP     │
+└────────────────────────────┘
+┌────────────────────────────┐
+│ L3 – Network Layer         │ ← Man-in-the-middle
+│    Protocols: IP, ICMP     │
+└────────────────────────────┘
+┌────────────────────────────┐
+│ L2 – Data Link Layer       │ ← MAC Spoofing, ARP Poisoning
+│    Protocols: Ethernet     │
+└────────────────────────────┘
+┌────────────────────────────┐
+│ L1 – Physical Layer        │ ← Sniffing, Tapping, Jamming
+│    Mediums: Cables, Wi-Fi  │
+└────────────────────────────┘
+```
