@@ -10,7 +10,7 @@ This documentation hub contains step-by-step guides, command references, and tec
 - [Linux Basics](./Linux-Basics)
 - [Linux Boot Order](./Linux-Boot-Order)
 - [Linux Compression Tools](./Linux-Compression-Tools)
-- [Linux Drive Mount-Storage-Disks](./Linux Drive Mount‐Storage‐Disks)
+- [Linux Drive Mount-Storage-Disks](./Linux-Drive-Mount‐Storage‐Disks)
 - [Linux File Structure](./Linux-File-Structure)
 - [Linux IPTables](./Linux-IPTables)
 - [Linux Logging](./Linux-Logging)
