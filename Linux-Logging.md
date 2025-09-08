@@ -9,6 +9,8 @@ journalctl -p err -b
 
 - `-p` → sets priority level of logs to display (`err` in this case)
 - `-b` → shows current boot only
+- `-f` → Follow mode (Continuously streams new log entries in real time)
+- `-r` → Reverse order (Shows most recent logs first)  
 
 Priority levels (names and numbers):
 
