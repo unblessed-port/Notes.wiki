@@ -48,6 +48,9 @@ sudo lsof -u <username>
 - `yum` (Yellowdog Updater – **HIGH LEVEL**)  
   - Like `apt` but for Red Hat-based systems (CentOS, RHEL, Fedora)  
   - **RESOLVES DEPENDENCIES**
+- `dnf` (Dandified Yum) - Improved `yum` in everyway~
+  - Modern replacement of `yum` on modern RHEL-based systems
+  - On RHEL 8+, even if you type yum, it's aliased to `dnf`
 
 **Where do APT and YUM look to update packages?**
 - **APT**
