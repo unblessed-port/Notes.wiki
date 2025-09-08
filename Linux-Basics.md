@@ -19,6 +19,7 @@ sudo lsof -u <username>
 ```
 
 ```bash
+# Show last commands
 history
 ```
 
