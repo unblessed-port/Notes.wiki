@@ -47,7 +47,5 @@ This documentation hub contains step-by-step guides, command references, and tec
 
 - Use the sidebar to browse or search pages.
 - Click any link above to jump straight to that topic.
-- Use `Ctrl + F` in your browser to find exact terms.
 
 ---
-> _“Efficiency is doing things right; effectiveness is doing the right things.”_ — Peter Drucker
