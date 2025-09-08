@@ -1,5 +1,5 @@
 - - -
-# 1. who / w / lsof
+# 1. `who` / `w` / `lsof` / `history`
 
 ```bash
 # lists currently logged in users
@@ -16,6 +16,10 @@ sudo lsof
 ```bash
 # lists open files by user
 sudo lsof -u <username>
+```
+
+```bash
+history
 ```
 
 **Red team**
