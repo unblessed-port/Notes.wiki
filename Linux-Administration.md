@@ -148,4 +148,19 @@ So `755` means:
 - `r-x` = group has **read, execute**
 - `r-x` = others have **read, execute**
 - Each 3 letter group is owner, group, everyone else
+
+```bash
+# Syntax
+chmod [OPTIONS] <permissions> <target>
+
+# Full access to owner, read/execute to others
+chmod 755 script.sh
+
+# Only owner can execute
+chmod 700 script.sh
+
+chmod u+x file.sh      # Add execute to user (owner)
+chmod go-w file.txt    # Remove write from group and others
+chmod a+r config.ini   # Add read to all (user/group/others)
+```
 - - -
