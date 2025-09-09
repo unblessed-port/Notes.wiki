@@ -338,4 +338,30 @@ sudo iptables -t nat -L -v -n       # Verify nat table: should be clean too
 | `-m conntrack` | Match connection state          | `--ctstate ESTABLISHED,RELATED`          |
 
 ---
+# Use Case Example
+
+Make it look like kali2 is throwing:
+
+Kali 1 (Attacker): 192.168.1.10/24, GW → 192.168.1.20
+
+Kali 2 (Thrower): eth1=192.168.1.20/24 (to Kali 1), eth2=10.10.10.2/24 (to target net)
+
+VM 3 (Target): 10.10.10.50/24
+
+On kali2 enable routing + NAT
+
+```bash
+# 1) Turn on IPv4 forwarding (persist with sysctl.conf if you like)
+echo 1 | sudo tee /proc/sys/net/ipv4/ip_forward
+
+# 2) NAT: source NAT anything from 192.168.1.0/24 that exits via eth2
+sudo iptables -t nat -A POSTROUTING -s 192.168.1.0/24 -o eth2 -j MASQUERADE
+```
+
+On kali1 route the target subnet via kali2
+
+```bash
+# Send 10.10.10.0/24 through Kali 2
+sudo ip route add 10.10.10.0/24 via 192.168.1.20
+```
 
