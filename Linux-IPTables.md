@@ -352,11 +352,31 @@ On kali2 enable routing + NAT
 
 ```bash
 # 1) Turn on IPv4 forwarding (persist with sysctl.conf if you like)
-echo 1 | sudo tee /proc/sys/net/ipv4/ip_forward
+sudo sysctl -w net.ipv4.ip_forward=1
 
-# 2) NAT: source NAT anything from 192.168.1.0/24 that exits via eth2
+# SNAT/MASQUERADE: make Kali1's traffic look like it comes from Kali2:eth2
 sudo iptables -t nat -A POSTROUTING -s 192.168.1.0/24 -o eth2 -j MASQUERADE
+
+# Forwarding policy (explicit + least privilege friendly)
+sudo iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+sudo iptables -A FORWARD -s 192.168.1.0/24 -d 10.10.10.0/24 -j ACCEPT
+# (Optional harden) default deny anything else going through the box
+# sudo iptables -P FORWARD DROP
+
+# Rewrite destination of inbound callback (arriving from target side) to Kali1:4444
+sudo iptables -t nat -A PREROUTING -i eth2 -p tcp --dport 4444 \
+  -j DNAT --to-destination 192.168.1.10:4444
+
+# Permit that forwarded flow through the router
+sudo iptables -A FORWARD -i eth2 -p tcp -d 192.168.1.10 --dport 4444 \
+  -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
 ```
+
+In Metasploit: set LHOST=10.10.10.2 and LPORT=4444.
+
+On Kali 1, listen on 0.0.0.0:4444 (or 192.168.1.10:4444).
+
+Kali 2 will shuttle the callback across.
 
 On kali1 route the target subnet via kali2
 
