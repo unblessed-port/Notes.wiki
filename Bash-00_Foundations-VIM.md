@@ -226,34 +226,3 @@ ex.<br>
 :r!date
 </code></pre>
 <hr>
-<h1 data-heading="Vim top 25">Vim top 25</h1>
-
-# | What | Keys / Command | Notes
--- | -- | -- | --
-1 | Enter insert | i | before cursor
-2 | Enter append | a | after cursor
-3 | New line below | o | enters insert
-4 | New line above | O | enters insert
-5 | Undo | u |  
-6 | Redo | Ctrl-r |  
-7 | Repeat last change | . | huge leverage
-8 | Move by words | w / b / e | next / back / end
-9 | Start / end line | ^ / $ | ^ = first non-blank
-10 | Top / bottom file | gg / G |  
-11 | Half page scroll | Ctrl-d / Ctrl-u | down / up
-12 | Search forward | /pattern | Enter to jump
-13 | Next / prev match | n / N | direction-aware
-14 | Search word under cursor | * / # | forward / backward
-15 | Delete word | dw | motion form
-16 | Delete line | dd | counts work: 5dd
-17 | Delete to end of line | d$ (or D) |  
-18 | Change word | ciw | delete word → insert
-19 | Change to end of line | c$ (or C) |  
-20 | Delete “clean word” | daw | includes separator space
-21 | Yank line | yy | counts work: 3yy
-22 | Paste after / before | p / P | linewise: below/above
-23 | Visual select | v / V | char / line
-24 | Indent / unindent | > / < | works in visual mode too
-25 | Replace whole file | :%s/pat/repl/gc | c confirm; drop c for no prompts
-
-
