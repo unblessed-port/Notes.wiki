@@ -73,4 +73,80 @@ foo.jpg exists
 
 So `test`, `[`, and `[[` all operate the same way. You can always use the `[[` with bash since they do everything that `test` and `[` can do but more.
 
-The below script works with `[[`. It fails with `[` because it expects a literal match, it's looking for an  actual \*.jpg. The below script provi
+The below script works with `[[`. It fails with `[` because it expects a literal match, it's looking for an  actual \*.jpg. The below script provides wildcard matching:
+
+```bash
+#!/usr/bin/env bash
+
+f='test.jpg'
+if [[ $f == *.jpg ]]; then
+  echo "$f is a jpg file"
+else
+  echo "$f is not a jpg file"
+fi
+------------------------------------------
+test.jpg is a jpg file
+```
+
+To forgo wildcard matching, quote the right hand side of the expansion:
+
+```bash
+#!/usr/bin/env bash
+
+f='test.jpg'
+if [[ $f == '*.jpg' ]]; then
+  echo "$f is *.jpg"
+else
+  echo "$f is not LITERALLY *.jpg"
+fi
+---------------------------------------------
+test.jpg is not LITERALLY *.jpg
+```
+
+If doing numeric comparison, don't use `[[`.  Because there are gotcha's since `[[` expect strings, you have to use the `-gt` notation to get them to evaluate correctly. In bash, use use `((` when comparing numbers to avoid all that:
+
+This fails because `>` inside `[[ ... ]]` is a string comparison operator, not a numeric one. Bash sees this as lexicographic comparison "10" > "9" and thus only interprets 1 vs. 9 and sees that 1 comes before 9. 
+
+```bash
+!/usr/bin/env bash
+
+a=9
+b=10
+
+if [[ $b > $a ]]; then
+	echo "$b is greater than $a"
+else
+	echo "uh oh"
+fi
+----------------------------------------------
+uh oh
+---------------------------------------------
+# This would fix the above, but why not just use (( ))?
+!/usr/bin/env bash
+
+a=9
+b=10
+
+if [[ $b -gt $a ]]; then
+	echo "$b is greater than $a"
+else
+	echo "uh oh"
+fi
+-----------------------------------------------
+10 is greater than 9
+```
+
+The correct way:
+
+```bash
+#!/usr/bin/env bash
+
+a=9
+b=10
+
+if ((b > a)); then
+	echo "$b is greater than $a"
+else
+	echo "uh oh"
+fi
+```
