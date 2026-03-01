@@ -244,6 +244,11 @@ sudo iptables -A FORWARD -s 192.168.3.0/24 -d 192.168.1.0/24 -m conntrack --ctst
 
 ```
 
+```bash
+# The above example would also require an ip route on kali 1:
+sudo ip route add 192.168.3.0/24 via 192.168.2.1
+```
+
 ---
 # 5. Editing `iptables`
 
