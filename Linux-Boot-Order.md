@@ -80,6 +80,82 @@ sudo crontab -l     # Root user
 | `@weekly`  | `0 0 * * 0`        | Run every Sunday at midnight             |
 | `@monthly` | `0 0 1 * *`        | Run at midnight on the 1st of the month  |
 | `@yearly`  | `0 0 1 1 *`        | Run once a year at midnight on January 1 |
+
+##  Common Real-World Cron Examples
+
+# 1) Run a backup every day at 01:30 AM  
+```bash
+30 1 * * * /usr/local/bin/backup.sh >> /var/log/backup.log 2>&1
+```
+
+- `30` → minute 30
+- `1` → hour 01 (1 AM)
+- `* * *` → every day, month, weekday
+- `>>` → append stdout to log
+- `2>&1` → redirect stderr to same log
+---
+
+# 2) Check disk usage every 10 minutes  
+```bash
+*/10 * * * * /usr/bin/df -h > /tmp/diskcheck.txt
+```
+
+- `*/10` → every 10 minutes
+- `* * * *` → every hour/day/month/weekday
+- Overwrites output each run
+
+---
+
+# 3) Restart a service every Sunday at 03:00 AM  
+```bash
+0 3 * * 0 /usr/bin/systemctl restart nginx
+
+```
+
+- `0` → minute 0
+- `3` → 3 AM
+- `* *` → every day/month
+- `0` → Sunday
+
+---
+
+# 4) Run a network scan on the 1st of every month at 04:15 AM  
+```bash
+15 4 1 * * /usr/bin/nmap -sn 10.10.10.0/24 -oN /var/log/monthly_scan.txt
+```
+
+- `15` → minute 15
+- `4` → 4 AM
+- `1` → first day of month
+- `* *` → every month, any weekday
+
+---
+
+# 5) Run a script every weekday at 08:00 AM  
+```bash
+0 8 * * 1-5 /home/user/scripts/morning_check.sh
+```
+
+- `0` → minute 0
+- `8` → 8 AM
+- `* *` → every day/month
+- `1-5` → Monday–Friday
+
+---
+
+### Optional (Red Team Awareness Example)
+
+# Run payload every 5 minutes (suspicious persistence pattern)  
+```bash
+*/5 * * * * /tmp/.cache/.hidden_script.sh
+```
+
+This is a classic persistence pattern:
+
+- Short interval
+- Hidden path
+- Often no logging
+
 ## 2.4 Red Team: cron persistence implications
 
 - **User vs. root context:** `crontab -e` edits the *current* user’s crontab; `sudo crontab -e` persists as root (higher privileges/impact).
