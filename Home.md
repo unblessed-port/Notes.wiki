@@ -107,6 +107,10 @@ This documentation hub contains step-by-step guides, command references, and tec
 
 ---
 
+## Random
+
+- [fzf](./fzf)
+
 ## 🧭 Quick Navigation Tips
 
 - Use the sidebar to browse or search pages.
