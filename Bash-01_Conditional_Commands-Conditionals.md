@@ -8,22 +8,22 @@ Commands → if command; then
 </code></pre>
 <h1 data-heading="1. Basic Conditional Operators">1. Basic Conditional Operators</h1>
 
-Operator | Name | Evaluates | Example | Common Use |   |   |   |  
--- | -- | -- | -- | -- | -- | -- | -- | --
-== | string equal | strings are identical | [[ "$proto" == "tcp" ]] | protocol / mode checks |   |   |   |  
-!= | string not equal | strings differ | [[ "$mode" != "passive" ]] | option gating |   |   |   |  
--n | non-empty string | length > 0 | [[ -n "$target" ]] | required input |   |   |   |  
--z | empty string | length = 0 | [[ -z "$iface" ]] | apply defaults |   |   |   |  
-> | string greater | lexicographic compare | [[ "$b" > "$a" ]] | avoid for numbers |   |   |   |  
-< | string less | lexicographic compare | [[ "$a" < "$b" ]] | ordering strings |   |   |   |  
-=~ | regex match | pattern matches string | [[ "$ip" =~ ^10\. ]] | IP classification |   |   |   |  
--eq | numeric equal | numbers equal | [[ "$port" -eq 443 ]] | port checks |   |   |   |  
--ne | numeric not equal | numbers differ | [[ "$port" -ne 22 ]] | SSH exclusion |   |   |   |  
--gt | numeric greater | left > right | [[ "$ttl" -gt 64 ]] | heuristic tests |   |   |   |  
--lt | numeric less | left < right | [[ "$ttl" -lt 32 ]] | anomaly checks |   |   |   |  
-&& | logical AND | both true | [[ -n "$ip" && -n "$port" ]] | compound validation |   |   |   |  
-` |   | ` | logical OR | either true |   |   |   |  
-! | logical NOT | negates result | [[ ! -f vars.env ]] | fail-fast checks |   |   |   |  
+Operator | Name | Evaluates | Example | Common Use
+-- | -- | -- | -- | --
+== | string equal | strings are identical | [[ "$proto" == "tcp" ]] | protocol / mode checks
+!= | string not equal | strings differ | [[ "$mode" != "passive" ]] | option gating
+-n | non-empty string | length > 0 | [[ -n "$target" ]] | required input
+-z | empty string | length = 0 | [[ -z "$iface" ]] | apply defaults
+> | string greater | lexicographic compare | [[ "$b" > "$a" ]] | avoid for numbers
+< | string less | lexicographic compare | [[ "$a" < "$b" ]] | ordering strings
+=~ | regex match | pattern matches string | [[ "$ip" =~ ^10\. ]] | IP classification
+-eq | numeric equal | numbers equal | [[ "$port" -eq 443 ]] | port checks
+-ne | numeric not equal | numbers differ | [[ "$port" -ne 22 ]] | SSH exclusion
+-gt | numeric greater | left > right | [[ "$ttl" -gt 64 ]] | heuristic tests
+-lt | numeric less | left < right | [[ "$ttl" -lt 32 ]] | anomaly checks
+&& | logical AND | both true | [[ -n "$ip" && -n "$port" ]] | compound validation
+` |   | ` | logical OR | either true
+! | logical NOT | negates result | [[ ! -f vars.env ]] | fail-fast checks
 
 
 <h2 data-heading="1.3 Basic Example">1.3 Basic Example</h2>
