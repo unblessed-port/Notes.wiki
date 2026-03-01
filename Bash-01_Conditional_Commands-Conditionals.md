@@ -25,6 +25,20 @@ Commands → if command; then
 | `\|\|`   | logical OR        | either true            | `[[ "$a" == "x" \|\| "$b" == "y" ]]` | fallback / branching |
 | `!`      | logical NOT       | negates result         | `[[ ! -f vars.env ]]`          | fail-fast checks       |
 
+## 1.1 Command-as-Conditional
+
+| Pattern             | Meaning              | Example                      |
+| ------------------- | -------------------- | ---------------------------- |
+| `if command; then`  | command succeeded    | `if ping -c 1 "$host"; then` |
+| `while command; do` | repeat while success | `while nc -z "$ip" 80; do`   |
+
+## 1.2 Arithmetic
+
+| Syntax         | Meaning            | Example             |
+| -------------- | ------------------ | ------------------- |
+| `(( a > b ))`  | numeric comparison | `(( ttl < 64 ))`    |
+| `(( a == b ))` | numeric equality   | `(( port == 443 ))` |
+
 <h2 data-heading="1.3 Basic Example">1.3 Basic Example</h2>
 <pre><code class="language-bash">#!/usr/bin/env bash
 
