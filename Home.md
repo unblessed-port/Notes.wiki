@@ -14,7 +14,6 @@ This documentation hub contains step-by-step guides, command references, and tec
   - [TMUX](./Bash-00_Foundations-TMUX)
   - [Variables](./Bash-00_Foundations-Variables)
   - [VIM](./Bash-00_Foundations-VIM)
-  - [VIM-Updates-for-Later](./Bash-00_Foundations-VIM-Updates-for-Later)
 
 - [01 Conditional Commands](./Bash-01_Conditional_Commands)
   - [Conditionals](./Bash-01_Conditional_Commands-Conditionals)
