@@ -1,71 +1,72 @@
- Process substitution syntax: <(...)
-Reverse process substitution: >(...)
-
-- If you find that you're not quoting your variable in the for loop (`$words`) and that makes it work, then its probably something wrong with your script.
-- In the below case, `$words` being unquoted results in a proper iteration over the word list
-	- It outputs the whole lost and then lists how many words it found.
-
 ```bash
-#!/usr/bin/env bash
+echo hello
+hello
 
-words=$(grep d /home/user/Bash/words.txt)
+# Single quotes prevent expansion of variables!
+echo 'hello'
+hello
 
-i=0
-for word in $words; do
-          echo "$word"
-          ((i++))
-done
-echo "found $i words"
+# Single quotes prevent expansion of variables!
+'hello $USER'
+hello $USER
+
+# Double quotes expand expansions
+echo "hello $USER"
+hello arthur
 ```
 
-However, when quoted, it will not word split, and the loop will only run once, outputting the whole file but saying it only found 1 word.
+Special characters can be expanded with `-e` on `echo` but we can also just do it in bash.
+
+`$` lets bash interpret escape sequences. Examples:
+
+|Escape|Meaning|
+|---|---|
+|`\n`|newline|
+|`\t`|tab|
+|`\\`|backslash|
+|`\'`|single quote|
+|`\x41`|hex byte (`A`)|
+|`\u263A`|Unicode|
+
+It does **not** perform:
+- variable expansion (`$USER`)
+- command substitution (`$(whoami)`)
+- arithmetic expansion (`$((1+1))`)
+- globbing (`*`)
+## Important distinction
+
+|Syntax|Purpose|
+|---|---|
+|`'...'`|raw literal|
+|`$'...'`|C-style escape literal|
+|`"..."`|shell-expanded string|
+|`$"...“`|❌ not a thing|
+
+The `$` **only** has meaning _when immediately before single quotes_.
 
 ```bash
-#!/usr/bin/env bash
+# This just prints the literal string
+echo "hello\t$USER"
+hello\tarthur
 
-words=$(grep d /home/user/Bash/words.txt)
+# This tells echo to read a backslash tab and turn it into a tab character!
+echo -e "hello\t$USER"
+hello	arthur
 
-i=0
-for word in "$words"; do
-          echo "$word"
-          ((i++))
-done
-echo "found $i words"
-```
+# $ means expand special characters
+echo $'hello\t$USER'
+hello	$USER
 
-# Here-strings
+# You can't actually print hello and interpret $USER this way, you need either echo -e or printf
 
-- Allow you to pass string directly to stdin of a command
-- Syntax:  command <<< string
-- The below works but is slow and can be limited with a massive file
+# You can also new line
+echo $'foo\nbar'
+foo
+bar
 
-```bash
-#!/usr/bin/env bash
-
-words=$(grep d /home/user/Bash/words.txt)
-
-i=0
-while read -r word; do
-          echo "$word"
-          ((i++))
-
-done <<< "$words"
-
-echo "found $i words"
-```
-# Process Substitution
-
-The big perk here is that we can start streaming/iterating over the data before `grep` is even done loading the file into memory. Much faster. A potential problem is we don't yet know if grep fails or not, but not something that will happen in this scenario.
-
-```bash
-#!/usr/bin/env bash
-
-i=0
-while read -r word; do
-          echo "$word"
-          ((i++))
-
-done < <(grep a /home/user/Bash/words.txt)
-
-echo "found $i words"
+# or tab vertically
+echo $'foo\vbar\vbaz'
+foo
+   bar
+      baz
 ```
