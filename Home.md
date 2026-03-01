@@ -81,7 +81,7 @@ This documentation hub contains step-by-step guides, command references, and tec
 - [Linux Networking](./Linux-Networking)
 - [Linux NMAP](./Linux-NMAP)
 - [Linux System Resources](./Linux-System-Resources)
-- [Linux Hosting/Receiving files via web](./Linux Web File Transfers)
+- [Linux Hosting/Receiving files via web](./Linux-Web-File-Transfers)
 
 ---
 
