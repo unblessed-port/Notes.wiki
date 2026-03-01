@@ -1,5 +1,4 @@
-```bash
-echo hello
+<!-- obsidian --><pre><code class="language-bash">echo hello
 hello
 
 # Single quotes prevent expansion of variables!
@@ -13,39 +12,22 @@ hello $USER
 # Double quotes expand expansions
 echo "hello $USER"
 hello arthur
-```
+</code></pre>
+<p>Special characters can be expanded with <code>-e</code> on <code>echo</code> but we can also just do it in bash.</p>
+<p><code>$</code> lets bash interpret escape sequences. Examples:</p>
 
-Special characters can be expanded with `-e` on `echo` but we can also just do it in bash.
+Escape | Meaning
+-- | --
+\n | newline
+\t | tab
+\\ | backslash
+\' | single quote
+\x41 | hex byte (A)
+\u263A | Unicode
 
-`$` lets bash interpret escape sequences. Examples:
 
-|Escape|Meaning|
-|---|---|
-|`\n`|newline|
-|`\t`|tab|
-|`\\`|backslash|
-|`\'`|single quote|
-|`\x41`|hex byte (`A`)|
-|`\u263A`|Unicode|
-
-It does **not** perform:
-- variable expansion (`$USER`)
-- command substitution (`$(whoami)`)
-- arithmetic expansion (`$((1+1))`)
-- globbing (`*`)
-## Important distinction
-
-|Syntax|Purpose|
-|---|---|
-|`'...'`|raw literal|
-|`$'...'`|C-style escape literal|
-|`"..."`|shell-expanded string|
-|`$"...“`|❌ not a thing|
-
-The `$` **only** has meaning _when immediately before single quotes_.
-
-```bash
-# This just prints the literal string
+<p>The <code>$</code> <strong>only</strong> has meaning <em>when immediately before single quotes</em>.</p>
+<pre><code class="language-bash"># This just prints the literal string
 echo "hello\t$USER"
 hello\tarthur
 
@@ -69,4 +51,4 @@ echo $'foo\vbar\vbaz'
 foo
    bar
       baz
-```
+</code></pre>
