@@ -119,6 +119,9 @@ ex.
 :r!whoami
 :r!date
 ```
+
+
+--- 
 # Vim top 25
 
 | #   | What                     | Keys / Command      | Notes                                |
@@ -148,3 +151,5 @@ ex.
 | 23  | Visual select            | `v` / `V`           | char / line                          |
 | 24  | Indent / unindent        | `>` / `<`           | works in visual mode too             |
 | 25  | Replace whole file       | `:%s/pat/repl/gc`   | `c` confirm; drop `c` for no prompts |
+|     |                          |                     |                                      |
+|     |                          |                     |                                      |
