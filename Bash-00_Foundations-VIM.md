@@ -75,8 +75,11 @@ Caveat: Yanks from the cursor to the end of the word
 # Yank Entire Line
 `yy` -> yanks entire line
 # Paste
+
 `p` -> paste to the RIGHT of the cursor (whole line is pasted BELOW of current)
+
 `P` -> paste the the LEFT of the cursor (whole line is pasted ON TOP of current)
+
 # View Register
 `:reg`
 # Paste Register
