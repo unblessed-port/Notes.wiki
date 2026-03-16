@@ -111,6 +111,7 @@ This documentation hub contains step-by-step guides, command references, and tec
 ## Random
 
 - [fzf](./fzf)
+- [extra](./extra)
 
 ## 🧭 Quick Navigation Tips
 
