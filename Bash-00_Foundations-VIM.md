@@ -45,7 +45,10 @@ use:  `*`
 lowercase `n` -> moves forward
 uppercase `n` -> move backward
 # Easy find and replace
-
+`*` to highlight the word you are hovering over
+`cgn` to replace the word
+`Esc` to get out of insert mode
+`n.` to go to next word and replay
 # Change In Word
 use: `c + i + w` -> replace with what you want
 go back to normal mode
