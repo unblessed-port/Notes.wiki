@@ -44,6 +44,8 @@ set hlsearch
 use:  `*`
 lowercase `n` -> moves forward
 uppercase `n` -> move backward
+# Easy find and replace
+
 # Change In Word
 use: `c + i + w` -> replace with what you want
 go back to normal mode
