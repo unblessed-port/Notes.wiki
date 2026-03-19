@@ -112,6 +112,7 @@ This documentation hub contains step-by-step guides, command references, and tec
 
 - [fzf](./fzf)
 - [extra](./extra)
+- [wg_automation](./wg_automation)
 
 ## 🧭 Quick Navigation Tips
 
