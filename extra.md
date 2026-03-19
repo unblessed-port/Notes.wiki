@@ -1,84 +1,476 @@
-kali1 192.168.100.20 
-kali2(fw) 192.168.100.30 - 172.16.200.30 
-kali3 172.16.200.40
+# `sshpass` Reusable Cheat Sheet
 
+## What `sshpass` does
 
-### IPTABLES
-# EXERCISE 1
-1. Allow Kali1 to SSH and FTP into Firewall
-iptables -A INPUT -p tcp --dport 22 -d 192.168.100.30 -j ACCEPT
+`sshpass` lets you supply a password to `ssh` non-interactively.
 
-2. Allow SSH and TELNET from Kali3 into the Firewall
-iptables -A INPUT -p tcp --dport 22 -s 172.16.200.40 -j ACCEPT
-iptables -A INPUT -p tcp --dport 23 -s 172.16.200.40 -j ACCEPT
+That is useful in labs, scripts, and one-off automation when the target is using password authentication instead of SSH keys.
 
-3. Reject all users on the Firewall from doing any web-requests to Kali3
-iptables -A OUTPUT -p tcp --dport 80 -d 172.16.200.40 -j REJECT
+---
 
-4. Modify all web-requests from Kali1 going to Kali3 to the source address of 172.16.200.30
-iptables -t nat -A POSTROUTING -p tcp --dport 80 -s 192.168.100.20 -j SNAT --to-source 172.16.200.30
-iptables -A FORWARD -p tcp --dport -d 172.16.200.40 -j ACCEPT
-iptables -A FORWARD -p tcp --sport -s 172.16.200.40 -j ACCEPT
+## The key issue in your original function
 
-5. Allow all communications on the Loopback of the firewall
-iptables -A INPUT -i lo -j ACCEPT
+Your original function used `"$1"`:
 
-6. Drop all INPUT and FORWARD policies
-iptables -P INPUT DROP
-iptables -P FORWARD DROP
+```bash
+ssh_mt() {
+  sshpass -p "$MT_PASS" ssh \
+    -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null \
+    -o LogLevel=ERROR \
+    "${MT_USER}@${MT_HOST}" "$1"
+}
+```
 
+That only passes the **first argument**.
 
-# EXERCISE 2
-1. Allow Kali1 to SSH into the Firewall
-iptables -A INPUT -p tcp --dport 22 -s 192.168.100.20 -j ACCEPT
+So this:
 
-2. Allow Kali1 to connect to Kali3 with tftp
-iptables -A FORWARD -p udp --dport 69 -d 172.16.200.40 -j ACCEPT
-iptables -A FORWARD -p udp --sport 69 -s 172.16.200.40 -j ACCEPT
+```bash
+ssh_mt ls -la /tmp
+```
 
-3. Redirect all tcp traffic hitting the Firewall from Kali1 on port 8080 to Kali3 on port 80
-iptables -t nat -A PREROUTING -p tcp --dport 8080 -s 192.168.100.20 -j DNAT --to-destination 172.16.200.40:80
-iptables -A FORWARD -p tcp --dport 80 -d 172.16.200.40 -j ACCEPT
-iptables -A FORWARD -p tcp --sport 80 -s 172.16.200.40 -j ACCEPT
+would only send:
 
-4. Drop all users on the Firewall from using ftp on Kali1
-iptables -A OUTPUT -p tcp --dport 21 -d 192.168.100.20 -j DROP
+```bash
+ls
+```
 
-5. Allow all communications on the Loopback of the firewall
-iptables -A INPUT -i lo -j ACCEPT
+It would **not** send `-la /tmp`.
 
-6. Drop all INPUT and FORWARD policies
-iptables -P INPUT DROP
-iptables -P FORWARD DROP
+For a reusable wrapper, use:
 
+```bash
+"$@"
+```
 
+That passes **all arguments** correctly.
 
-kali1 192.168.100.20 
-kali2(fw) 192.168.100.30 - 172.16.200.30 
-kali3 172.16.200.40
+---
 
+## Recommended reusable version
 
-### TUNNELING
-# EXERCISE 1
-1. From Kali1:9182, create a local port forward to Kali3:22 through the Firewall
-ssh kali2@192.168.100.30 -L 9182:172.16.200.40:22
+```bash
+export MT_USER="admin"
+export MT_HOST="192.168.1.50"
+export MT_PASS='SuperSecretPassword'
 
-2. From Kali1, create a remote port forward on the Firewall:8080 that will bring traffic back to Kali1:80
-ssh kali2@192.168.100.30 -R 8080:192.168.100.20:80 
+ssh_mt() {
+  SSHPASS="$MT_PASS" sshpass -e ssh \
+    -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null \
+    -o LogLevel=ERROR \
+    "${MT_USER}@${MT_HOST}" "$@"
+}
+```
 
-3. Stand up a python3 web-server on Kali1
-python3 -m http.server 80
+---
 
-4. Using the local port forward in question 1, connect to kali3 via ssh and test the remote port forward by curling the firewall at 172.16.200.30:8080
-ssh kali3@localhost -p 9182
-curl http://172.16.200.30:8080
+## What each line means
 
-### BASH
-1. Create a bash script that is menu driven. Have the script run until the users chooses to exit. 
-ALSO, make sure the bash script can do the following:
+### Variables
 
-2. If Pinging the Firewall is successful, just echo 'Firewall online'
-3. curl www.wtfismyip.com/yaml
-4. Run `netstat -pant` to list active connections
-5. Run `ps aux | grep bash | wc -l` and just echo 'There are $ bash processes running' 
-6. Give the user the option to exit
+```bash
+export MT_USER="admin"
+```
+
+- `export`  
+  Makes the variable available to child processes.
+- `MT_USER`  
+  Stores the SSH username.
+
+```bash
+export MT_HOST="192.168.1.50"
+```
+
+- `MT_HOST`  
+  Stores the remote host or IP address.
+
+```bash
+export MT_PASS='SuperSecretPassword'
+```
+
+- `MT_PASS`  
+  Stores the password.
+
+---
+
+## Function breakdown
+
+```bash
+ssh_mt() {
+```
+
+- Defines a Bash function named `ssh_mt`.
+
+```bash
+  SSHPASS="$MT_PASS" sshpass -e ssh \
+```
+
+- `SSHPASS="$MT_PASS"`  
+  Sets the `SSHPASS` environment variable for this command only.
+- `sshpass`  
+  Runs the `sshpass` program.
+- `-e`  
+  Tells `sshpass` to read the password from the `SSHPASS` environment variable.
+- `ssh`  
+  Launches the SSH client.
+- `\`  
+  Line continuation character. It tells Bash the command continues on the next line.
+
+```bash
+    -o StrictHostKeyChecking=no \
+```
+
+- `-o`  
+  Passes an SSH configuration option directly on the command line.
+- `StrictHostKeyChecking=no`  
+  Automatically accepts host keys instead of prompting.
+
+```bash
+    -o UserKnownHostsFile=/dev/null \
+```
+
+- `UserKnownHostsFile=/dev/null`  
+  Prevents SSH from storing host keys permanently.
+
+```bash
+    -o LogLevel=ERROR \
+```
+
+- `LogLevel=ERROR`  
+  Suppresses most SSH informational output and only shows errors.
+
+```bash
+    "${MT_USER}@${MT_HOST}" "$@"
+```
+
+- `"${MT_USER}@${MT_HOST}"`  
+  Builds the target in `user@host` format.
+- `"$@"`  
+  Passes every argument given to the function, preserving spacing correctly.
+
+```bash
+}
+```
+
+- Ends the function.
+
+---
+
+## Why `"$@"` matters
+
+### Correct
+
+```bash
+ssh_mt ls -la /tmp
+```
+
+With `"$@"`, the remote command becomes:
+
+```bash
+ls -la /tmp
+```
+
+### Incorrect with `"$1"`
+
+If your function used `"$1"`, then:
+
+```bash
+ssh_mt ls -la /tmp
+```
+
+would only pass:
+
+```bash
+ls
+```
+
+That is why `"$@"` is the correct choice for a reusable SSH wrapper.
+
+---
+
+## When to use `"$1"` vs `"$@"`
+
+### Use `"$1"` when:
+You only want the **first positional argument**.
+
+Example:
+
+```bash
+show_first_arg() {
+  echo "$1"
+}
+```
+
+### Use `"$@"` when:
+You want to forward **all arguments exactly as they were entered**.
+
+Example:
+
+```bash
+forward_all() {
+  some_command "$@"
+}
+```
+
+For SSH wrappers, `"$@"` is usually the right choice.
+
+---
+
+## Basic usage examples
+
+### Run a simple remote command
+
+```bash
+ssh_mt whoami
+```
+
+### Run a command with arguments
+
+```bash
+ssh_mt ls -la /tmp
+```
+
+### Run SSH on a different port
+
+```bash
+ssh_mt -p 2222 whoami
+```
+
+- `-p 2222`  
+  Tells SSH to connect to TCP port `2222` instead of the default port `22`.
+
+### Open an interactive shell
+
+```bash
+ssh_mt
+```
+
+If no remote command is given, SSH opens an interactive session.
+
+---
+
+## Best pattern for complex remote commands
+
+For commands involving:
+
+- semicolons `;`
+- pipes `|`
+- redirects `>`
+- `&&`
+- `||`
+- `cd` followed by another command
+
+use a second helper:
+
+```bash
+ssh_mt_sh() {
+  SSHPASS="$MT_PASS" sshpass -e ssh \
+    -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null \
+    -o LogLevel=ERROR \
+    "${MT_USER}@${MT_HOST}" \
+    bash -lc "$*"
+}
+```
+
+---
+
+## What this version does
+
+```bash
+bash -lc "$*"
+```
+
+- `bash`  
+  Runs Bash on the remote host.
+- `-l`  
+  Starts a login shell.
+- `-c`  
+  Tells Bash to execute the following string as a command.
+- `"$*"`  
+  Joins all arguments into one command string.
+
+This is useful when you want the remote side to interpret shell syntax.
+
+---
+
+## Examples of complex command usage
+
+```bash
+ssh_mt_sh 'uname -a; id; hostname'
+```
+
+```bash
+ssh_mt_sh 'ip a | grep inet'
+```
+
+```bash
+ssh_mt_sh 'cd /var/log && ls -lah'
+```
+
+---
+
+## Mental rule
+
+Use:
+
+- `ssh_mt` for simple commands and normal arguments
+- `ssh_mt_sh` for shell-heavy one-liners
+
+---
+
+## Put it in `~/.bashrc`
+
+```bash
+export MT_USER="admin"
+export MT_HOST="192.168.1.50"
+export MT_PASS='SuperSecretPassword'
+
+ssh_mt() {
+  SSHPASS="$MT_PASS" sshpass -e ssh \
+    -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null \
+    -o LogLevel=ERROR \
+    "${MT_USER}@${MT_HOST}" "$@"
+}
+
+ssh_mt_sh() {
+  SSHPASS="$MT_PASS" sshpass -e ssh \
+    -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null \
+    -o LogLevel=ERROR \
+    "${MT_USER}@${MT_HOST}" \
+    bash -lc "$*"
+}
+```
+
+Then reload your shell:
+
+```bash
+source ~/.bashrc
+```
+
+- `source ~/.bashrc`  
+  Reloads your Bash config into the current terminal session.
+
+---
+
+## Install `sshpass`
+
+### Debian / Ubuntu
+
+```bash
+sudo apt update
+sudo apt install sshpass
+```
+
+### Explanation
+
+```bash
+sudo
+```
+
+- Runs the command with elevated privileges.
+
+```bash
+apt update
+```
+
+- Refreshes the local package index.
+
+```bash
+apt install sshpass
+```
+
+- Installs the `sshpass` package.
+
+---
+
+## Minimal copy-paste version
+
+```bash
+export MT_USER="admin"
+export MT_HOST="192.168.1.50"
+export MT_PASS='SuperSecretPassword'
+
+ssh_mt() {
+  SSHPASS="$MT_PASS" sshpass -e ssh \
+    -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null \
+    -o LogLevel=ERROR \
+    "${MT_USER}@${MT_HOST}" "$@"
+}
+
+ssh_mt_sh() {
+  SSHPASS="$MT_PASS" sshpass -e ssh \
+    -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null \
+    -o LogLevel=ERROR \
+    "${MT_USER}@${MT_HOST}" \
+    bash -lc "$*"
+}
+```
+
+---
+
+## Minimal usage examples
+
+```bash
+ssh_mt whoami
+ssh_mt ls -la /etc
+ssh_mt -p 2222 id
+ssh_mt_sh 'uname -a; id; hostname'
+ssh_mt_sh 'ip a | grep inet'
+```
+
+---
+
+## Operator thought process
+
+A strong operator does not just think:
+
+> How do I stuff a password into SSH?
+
+They think:
+
+1. How do I make this reusable?
+2. How do I avoid breaking quoted commands?
+3. How do I separate simple command forwarding from full shell execution?
+4. How do I reduce friction for a lab without confusing myself later?
+
+That leads to three good design decisions:
+
+1. Use `-e` instead of `-p`
+2. Use `"$@"` for normal argument forwarding
+3. Create a second wrapper for shell-heavy commands
+
+---
+
+## Bottom line
+
+Use this as your default function:
+
+```bash
+ssh_mt() {
+  SSHPASS="$MT_PASS" sshpass -e ssh \
+    -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null \
+    -o LogLevel=ERROR \
+    "${MT_USER}@${MT_HOST}" "$@"
+}
+```
+
+Use this when you need shell features remotely:
+
+```bash
+ssh_mt_sh() {
+  SSHPASS="$MT_PASS" sshpass -e ssh \
+    -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null \
+    -o LogLevel=ERROR \
+    "${MT_USER}@${MT_HOST}" \
+    bash -lc "$*"
+}
+```
