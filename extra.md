@@ -474,3 +474,65 @@ ssh_mt_sh() {
     bash -lc "$*"
 }
 ```
+
+# Windows stuff
+
+```cmd
+echo ==== DOMAIN / DC ====
+echo %COMPUTERNAME%
+echo %USERDOMAIN%
+nltest /dsgetdc:%USERDOMAIN%
+
+echo ==== USERS ====
+dsquery user -limit 0 | dsget user -samid -display -disabled
+
+echo ==== COMPUTERS ====
+dsquery computer -limit 0 | dsget computer -samid -dn -desc
+
+echo ==== GROUPS ====
+dsquery group -limit 0 | dsget group -samid -scope -secgrp
+
+echo ==== HIGH-VALUE GROUP MEMBERS ====
+dsquery group -name "Domain Admins" | dsget group -members
+dsquery group -name "Enterprise Admins" | dsget group -members
+dsquery group -name "Administrators" | dsget group -members
+dsquery group -name "DnsAdmins" | dsget group -members
+dsquery group -name "Server Operators" | dsget group -members
+dsquery group -name "Backup Operators" | dsget group -members
+
+echo ==== SHARES ====
+net share
+net view /domain:%USERDOMAIN%
+net view \\%COMPUTERNAME% /all
+
+echo ==== CONNECTIVITY / PIVOT CLUES ====
+ipconfig /all
+route print
+arp -a
+netstat -ano
+```
+
+```cmd
+dsquery user -limit 0 | dsget user -samid -display -disabled
+dsquery computer -limit 0 | dsget computer -samid -dn -desc
+dsquery group -limit 0 | dsget group -samid -scope -secgrp
+dsquery group -name "Domain Admins" | dsget group -members
+net share
+net view /domain:%USERDOMAIN%
+ipconfig /all
+route print
+arp -a
+netstat -ano
+```
+
+```powershell
+Get-ADUser -Filter * -Properties Enabled | Select SamAccountName,Name,Enabled
+Get-ADComputer -Filter * -Properties DNSHostName,Enabled | Select Name,DNSHostName,Enabled
+Get-ADGroup -Filter * | Select Name,GroupScope,GroupCategory
+Get-ADGroupMember "Domain Admins" | Select Name,ObjectClass,SamAccountName
+Get-SmbShare
+Get-NetIPAddress
+Get-NetRoute
+Get-NetNeighbor
+Get-NetTCPConnection
+```
