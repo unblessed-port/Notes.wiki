@@ -1,3 +1,4 @@
+```bash
 option2() {
   local base_net=""
   local tmp_file=""
@@ -66,3 +67,6 @@ option2() {
     traceroute "$target" || true
   done
 }
+
+
+```
